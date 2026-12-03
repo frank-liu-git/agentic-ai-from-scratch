@@ -6,6 +6,19 @@
   var sidebar = document.getElementById('sidebarInner');
   var phases = window.PHASES || [];
   var cards = [];
+  var meta = { phases: {}, lessons: {}, descs: {} };
+
+  /* 把课程数据里的英文标题替换为中文版 README 中的中文标题 */
+  function localize() {
+    phases.forEach(function (p, i) {
+      var key = String(i).padStart(2, '0');
+      if (meta.phases[key]) p.name = meta.phases[key];
+      if (meta.descs[p.id]) p.desc = meta.descs[p.id];
+      (p.lessons || []).forEach(function (l) {
+        if (meta.lessons[l.path]) l.title = meta.lessons[l.path];
+      });
+    });
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -199,7 +212,12 @@
   fetch('/zh/content/interviews/cards.json').then(function (r) { return r.json(); })
     .then(function (d) { cards = d || []; }).catch(function () {});
 
-  buildSidebar();
-  window.addEventListener('hashchange', route);
-  route();
+  fetch('/zh/content/zh-meta.json').then(function (r) { return r.json(); })
+    .then(function (d) { meta = d || meta; localize(); })
+    .catch(function () {})
+    .then(function () {
+      buildSidebar();
+      window.addEventListener('hashchange', route);
+      route();
+    });
 })();
