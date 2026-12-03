@@ -254,7 +254,15 @@ const SEO_START = '<!-- SEO:START -->', SEO_END = '<!-- SEO:END -->';
     { '@type': 'WebSite', '@id': `${cur.site}#website`, name: cur.title, alternateName: 'Free Agentic AI Course', url: cur.site, inLanguage: 'en' },
     course,
   ] }) + `\n  ${SEO_END}`;
-  write('site/index.html', home.slice(0, a) + block + home.slice(b + SEO_END.length));
+  let homeOut = home.slice(0, a) + block + home.slice(b + SEO_END.length);
+  /* Chinese reading view: keep the nav link across rebuilds. */
+  if (exists('site/zh/index.html') && !homeOut.includes('href="/zh/"')) {
+    homeOut = homeOut.replace(
+      '<a href="#contents">Contents</a>',
+      '<a href="#contents">Contents</a>\n        <a href="/zh/" title="中文版">中文版</a>'
+    );
+  }
+  write('site/index.html', homeOut);
 }
 
 write('site/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${cur.site}sitemap.xml\n`);
